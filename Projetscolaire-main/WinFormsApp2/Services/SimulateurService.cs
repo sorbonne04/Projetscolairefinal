@@ -1,7 +1,5 @@
 using WinFormsApp2.Models;
-// Géré par : ETHAN
 
-using WinFormsApp2.Models;
 using WinFormsApp2.Enums;
 
 namespace WinFormsApp2.Services
@@ -12,7 +10,6 @@ namespace WinFormsApp2.Services
         private Conducteur conducteur;
         private Environnement environnement;
         private PhysicsEngine physicsEngine;
-        private Random random;
 
         public float DistanceMur { get; set; }
         public float DistanceRestante { get; private set; }
@@ -25,7 +22,6 @@ namespace WinFormsApp2.Services
 
         public SimulateurService()
         {
-            random = new Random();
             InitialiserSimulation();
         }
 
@@ -119,16 +115,16 @@ namespace WinFormsApp2.Services
         public string ObtenirInfosSimulation()
         {
             float distanceFreinage = physicsEngine.CalculerDistanceFrainagetotale(vehicule, conducteur) * EfficaciteFreins;
-            return $"Véhicule: {vehicule.ObtenirNom()}\n" +
+            return $"Vï¿½hicule: {vehicule.ObtenirNom()}\n" +
                    $"Vitesse: {vehicule.Vitesse:F1} km/h\n" +
                    $"Distance freinage: {distanceFreinage:F2}m\n" +
                    $"Distance mur: {DistanceMur:F2}m\n" +
                    $"Distance restante: {DistanceRestante:F2}m\n" +
                    $"Conducteur: {conducteur.ObtenirDescription()}\n" +
-                   $"Météo: {environnement.EtatMeteoActuel.Description}\n" +
-                   $"Adhérence: {Adherence:F2}x\n" +
-                   $"Temps réaction: {TempsReaction:F2}s\n" +
-                   $"Efficacité freins: {EfficaciteFreins:F2}x\n" +
+                   $"Mï¿½tï¿½o: {environnement.EtatMeteoActuel.Description}\n" +
+                   $"Adhï¿½rence: {Adherence:F2}x\n" +
+                   $"Temps rï¿½action: {TempsReaction:F2}s\n" +
+                   $"Efficacitï¿½ freins: {EfficaciteFreins:F2}x\n" +
                    $"Taux accident: {CalculerTauxAccident():F1}%";
         }
 
@@ -137,9 +133,12 @@ namespace WinFormsApp2.Services
             double tauxAccidents = NombreSimulations > 0 ? (NombreAccidents * 100.0 / NombreSimulations) : 0;
             return $"Simulations: {NombreSimulations}\n" +
                    $"Accidents: {NombreAccidents}\n" +
-                   $"Taux réel: {tauxAccidents:F1}%\n" +
+                   $"Taux rï¿½el: {tauxAccidents:F1}%\n" +
                    $"Conducteur: {conducteur.ObtenirDescription()}\n" +
-                   $"Véhicule: {vehicule.ObtenirNom()}";
+                   $"Vï¿½hicule: {vehicule.ObtenirNom()}";
         }
-    }
+        public float ObtenirDistanceFrainageReelle()
+        {
+            return physicsEngine.CalculerDistanceFrainagetotale(vehicule, conducteur) * EfficaciteFreins;
+        }    }
 }

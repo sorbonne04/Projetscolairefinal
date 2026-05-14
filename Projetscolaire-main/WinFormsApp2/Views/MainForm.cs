@@ -1,5 +1,5 @@
 using WinFormsApp2.Controllers;
-// G�r� par : TARIK
+// G�r� par : TARIK
 
 using System.Text;
 
@@ -39,7 +39,7 @@ namespace WinFormsApp2.Views
             mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280));
             mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            // === GAUCHE: Contr�les ===
+            // === GAUCHE: Contr�les ===
             var leftPanel = new FlowLayoutPanel
             {
                 BackColor = Color.FromArgb(40, 40, 40),
@@ -99,8 +99,10 @@ namespace WinFormsApp2.Views
             // Boutons
             var btnSimuler = new Button { Text = "SIMULER", Width = 200, Height = 40, BackColor = Color.FromArgb(0, 150, 136), ForeColor = Color.White, Font = new Font("Arial", 10, FontStyle.Bold), Margin = new Padding(0, 5, 0, 3) };
             leftPanel.Controls.Add(btnSimuler);
-            var btnReset = new Button { Text = "RESET", Width = 200, Height = 40, BackColor = Color.FromArgb(200, 50, 50), ForeColor = Color.White, Font = new Font("Arial", 10, FontStyle.Bold), Margin = new Padding(0, 0, 0, 0) };
+            var btnReset = new Button { Text = "RESET", Width = 200, Height = 40, BackColor = Color.FromArgb(200, 50, 50), ForeColor = Color.White, Font = new Font("Arial", 10, FontStyle.Bold), Margin = new Padding(0, 0, 0, 5) };
             leftPanel.Controls.Add(btnReset);
+            var btnEasterEgg = new Button { Text = "🎉 EASTER EGG 🎉", Width = 200, Height = 40, BackColor = Color.FromArgb(255, 200, 0), ForeColor = Color.Black, Font = new Font("Arial", 10, FontStyle.Bold), Visible = false, Margin = new Padding(0, 0, 0, 0) };
+            leftPanel.Controls.Add(btnEasterEgg);
 
             mainLayout.Controls.Add(leftPanel, 0, 0);
 
@@ -111,7 +113,7 @@ namespace WinFormsApp2.Views
             centerPanel.Controls.Add(lblViz);
 
             var vizPanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(50, 50, 70) };
-            this.vizPanel = vizPanel;  // Garder la r�f�rence
+            this.vizPanel = vizPanel;  // Garder la r�f�rence
             vizPanel.Paint += (s, e) =>
             {
                 e.Graphics.Clear(Color.FromArgb(50, 50, 70));
@@ -188,8 +190,8 @@ namespace WinFormsApp2.Views
                 float distMax = sliderDistance.Value;
                 float vitesse = sliderVitesse.Value;
 
-                // Calculer la distance de freinage approximativement
-                float distanceFreinage = (vitesse * vitesse) / (2 * 9.81f * 1.0f);  // adh�rence ~1.0
+                // Calculer la distance de freinage AVEC LES VRAIS MODIFICATEURS
+                float distanceFreinage = controller.GetDistanceFrainageReelle();
 
                 // Distance restante = distance mur - distance freinage
                 float distRestante = distMax - distanceFreinage;
@@ -252,22 +254,22 @@ namespace WinFormsApp2.Views
                 ScrollBars = ScrollBars.Both,
                 WordWrap = false
             };
-            txtInfos.Text = "Cliquez sur SIMULER pour voir les donn�es...";
-            this.txtInfos = txtInfos;  // Garder la r�f�rence
+            txtInfos.Text = "Cliquez sur SIMULER pour voir les donn�es...";
+            this.txtInfos = txtInfos;  // Garder la r�f�rence
             rightPanel.Controls.Add(txtInfos);
 
             mainLayout.Controls.Add(rightPanel, 2, 0);
 
             this.Controls.Add(mainLayout);
 
-            // === �v�nements ===
+            // === �v�nements ===
             sliderVitesse.ValueChanged += (s, e) => lblVitesseVal.Text = sliderVitesse.Value + " km/h";
             sliderDistance.ValueChanged += (s, e) => lblDistanceVal.Text = sliderDistance.Value + " m";
             comboVehicule.SelectedValueChanged += (s, e) => vizPanel.Invalidate();
 
             btnSimuler.Click += (s, e) =>
             {
-                // Changer le v�hicule
+                // Changer le v�hicule
                 var typeVehicule = comboVehicule.SelectedIndex == 0 ? WinFormsApp2.Enums.TypeVehicule.Voiture : 
                                    comboVehicule.SelectedIndex == 1 ? WinFormsApp2.Enums.TypeVehicule.Moto :
                                    comboVehicule.SelectedIndex == 2 ? WinFormsApp2.Enums.TypeVehicule.Autobus :
@@ -287,11 +289,12 @@ namespace WinFormsApp2.Views
                 controller.ChangerVitesse(sliderVitesse.Value);
                 controller.ChangerDistanceMur(sliderDistance.Value);
                 controller.ExecuterSimulation();
-
-                // V�rifier s'il y a eu collision
+                // Vérifier les conditions d'easter egg
+                bool easterEggUnlocked = controller.CheckEasterEggConditions();
+                // V�rifier s'il y a eu collision
                 yaEuCollision = controller.YaEuCollision;
 
-                // Afficher les donn�es avec formatage
+                // Afficher les donn�es avec formatage
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine("=== RESULTAT DE SIMULATION ===");
                 sb.AppendLine();
@@ -320,9 +323,26 @@ namespace WinFormsApp2.Views
                     sb.AppendLine(">>> PAS DE COLLISION <<<");
                 }
 
+                // Afficher le message easter egg s'il est débloqué
+                if (easterEggUnlocked)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine("═══════════════════════════");
+                    sb.AppendLine(controller.GetEasterEggMessage());
+                    sb.AppendLine("═══════════════════════════");
+                    
+                    // Rendre le bouton visible
+                    btnEasterEgg.Visible = true;
+                }
+                else
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(controller.GetEasterEggProgress());
+                }
+
                 this.txtInfos.Text = sb.ToString();
 
-                // Marquer la simulation comme ex�cut�e
+                // Marquer la simulation comme ex�cut�e
                 simulationExecutee = true;
 
                 // Redessiner
@@ -339,7 +359,14 @@ namespace WinFormsApp2.Views
                 this.txtInfos.Text = "En attente de simulation...";
                 simulationExecutee = false;
                 yaEuCollision = false;
+                btnEasterEgg.Visible = false;
                 this.vizPanel.Invalidate();
+            };
+
+            btnEasterEgg.Click += (s, e) =>
+            {
+                var easterEggForm = new EasterEggForm();
+                easterEggForm.ShowDialog();
             };
         }
     }

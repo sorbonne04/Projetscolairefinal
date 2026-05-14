@@ -10,12 +10,14 @@ namespace WinFormsApp2.Controllers
     public class SimulationController
     {
         private SimulateurService simulateurService;
+        private EasterEggUnlocker easterEggUnlocker;
 
         public event EventHandler OnSimulationChanged;
 
         public SimulationController()
         {
             simulateurService = new SimulateurService();
+            easterEggUnlocker = new EasterEggUnlocker(simulateurService);
         }
 
         // Nouveau: accès au service pour Easter Egg
@@ -82,6 +84,13 @@ namespace WinFormsApp2.Controllers
         public string ObtenirStatistiques() => simulateurService.ObtenirStatistiques();
         public bool YaEuCollision => simulateurService.YaEuCollision;
         public float DistanceRestante => simulateurService.DistanceRestante;
+        
+        // Easter Egg methods
+        public bool IsEasterEggUnlocked() => easterEggUnlocker.IsUnlocked;
+        public bool CheckEasterEggConditions() => easterEggUnlocker.CheckUnlockConditions();
+        public string GetEasterEggMessage() => easterEggUnlocker.UnlockMessage;
+        public string GetEasterEggProgress() => easterEggUnlocker.GetProgressMessage();
+        public float GetDistanceFrainageReelle() => simulateurService.ObtenirDistanceFrainageReelle();
     }
 }
 
